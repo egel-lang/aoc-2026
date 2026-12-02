@@ -1,0 +1,10 @@
+# Advent of Code (AoC) - day 2, task 1
+
+import "prelude.eg"
+
+using System, OS, List, String (from_chars, to_chars)
+
+def main =
+    read_line stdin |> to_chars
+    |> map ['r' -> 0 |'o' -> 1 |'y' -> 2 |'g' -> 3 |'b' -> 4 |'v' -> 5]
+    |> foldl [X C -> if X%6 < C then X + (C - (X%6)) else X + (C + 6 - (X%6))] 0
