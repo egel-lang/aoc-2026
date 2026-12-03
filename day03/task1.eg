@@ -1,0 +1,14 @@
+# Advent of Code (AoC) - day 3, task 1
+
+import "prelude.eg"
+
+using System, OS, List, String (from_chars, to_chars), D = Dict
+
+def pairs =
+    [{} -> {} |{X|XX} -> map [Y -> (X,Y)] XX ++ pairs XX]
+
+def main =
+    read_lines stdin |> map to_chars |> D::from_lists 
+    |> [D -> let PP = D::to_list D |> filter (((==) '#') . snd) |> map fst |> pairs in
+             filter [((X0,Y0),(X1,Y1)) -> and (X0 /= X1) (and (Y0 /= Y1) (and (abs0 (X0-X1) == abs0 (Y0-Y1)) (and (D::get D (X0,Y1) == '#') (D::get D (X1,Y0) == '#'))))] PP]
+    |> length |> [N -> N / 2]

@@ -7,5 +7,5 @@ using System, OS, List, String (from_chars, to_chars)
 def main =
     read_line stdin |> to_chars
     |> map ['r' -> 0 |'o' -> 1 |'y' -> 2 |'g' -> 3 |'b' -> 4 |'v' -> 5]
-    |> sort_by [X Y -> if X == 0 then true else if Y == 0 then false else Y <= X]
+    |> sort_by [X Y -> (X == 0) || [_ -> (0 < Y) && [_ -> Y <= X]]]
     |> foldl [X C -> if X%6 < C then X + (C - (X%6)) else X + (C + 6 - (X%6))] 0

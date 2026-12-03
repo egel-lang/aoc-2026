@@ -1,0 +1,12 @@
+# Advent of Code (AoC) - day 3, task 2
+
+import "prelude.eg"
+
+using System, OS, List, String (from_chars, to_chars), D = Dict
+
+def main =
+    read_lines stdin |> map to_chars |> D::from_lists |> D::to_list |> filter (((==) '#') . snd) |> D::from_list
+    |> [D -> filter [((X0,Y0),(X1,Y1)) -> let DX = X1 - X0 in let DY = Y1 - Y0 in
+                    and (DX > 0) (and (DY >= 0) (and (D::has D (X0-DY,Y0+DX)) (D::has D (X1-DY, Y1+DX))))]
+       (let PP = D::to_list D |> map fst in pairs PP PP) ]
+    |> length
