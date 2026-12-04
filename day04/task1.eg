@@ -1,0 +1,12 @@
+# Advent of Code (AoC) - day 4, task 1
+
+import "prelude.eg"
+
+using System, OS, List, String (from_chars, to_chars), D = Dict
+
+def solve =
+    [N CC -> if all [N -> N <= 1] (chunks N CC |> transpose |> map (length . filter ((/=) '?') . unique)) then N else solve (N+1) CC]
+
+def main =
+    read_lines stdin |> map to_chars |> map (solve 1) |> sum
+
