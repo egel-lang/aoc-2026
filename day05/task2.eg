@@ -10,9 +10,7 @@ def parse =
     | {D} -> let X = to_int D in [N -> N * 10 + X]
     | {"*",D} -> let X = to_int D in [N -> N * X]
     | {"/",D} -> let X = to_int D in [N -> N / X]
-    | {D0, "->", D1} -> 
-        let C0 = head (to_chars D0) in let C1 = head (to_chars D1) in
-        [N -> to_chars (to_text N) |> map [C -> if C0 == C then C1 else C] |> from_chars |> to_int] ]
+    | {D0, "->", D1} -> [N -> to_text N |> String::replace D0 D1 |> to_int ] ]
 
 def main =
     read_line stdin |> split_pattern " " |> map (R::matches (R::compile "[0-9]|\\*|\\/|->|oct|bksp")) |> map parse
