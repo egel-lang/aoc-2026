@@ -1,0 +1,19 @@
+# Advent of Code (AoC) - day 5, task 2
+
+import "prelude.eg"
+
+using System, OS, List, String (from_chars, to_chars, split_pattern), R = Regex
+
+def parse =
+    [ {"oct"} -> [N -> fix [F N -> if N < 8 then N else ((F (N/8)) * 10) + (N%8)] N]
+    | {"bksp"} -> [N -> N/10]
+    | {D} -> let X = to_int D in [N -> N * 10 + X]
+    | {"*",D} -> let X = to_int D in [N -> N * X]
+    | {"/",D} -> let X = to_int D in [N -> N / X]
+    | {D0, "->", D1} -> 
+        let C0 = head (to_chars D0) in let C1 = head (to_chars D1) in
+        [N -> to_chars (to_text N) |> map [C -> if C0 == C then C1 else C] |> from_chars |> to_int] ]
+
+def main =
+    read_line stdin |> split_pattern " " |> map (R::matches (R::compile "[0-9]|\\*|\\/|->|oct|bksp")) |> map parse
+    |> [FF -> iter_fix [NN -> filter [N -> N < 10000] (unique (flatmap [F -> map F NN] FF ++ NN))] {0}] |> sum
