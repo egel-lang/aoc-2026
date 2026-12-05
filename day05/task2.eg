@@ -2,7 +2,7 @@
 
 import "prelude.eg"
 
-using System, OS, List, String (from_chars, to_chars, split_pattern), R = Regex
+using System, OS, List, String (replace, split_pattern), R = Regex
 
 def parse =
     [ {"oct"} -> [N -> fix [F N -> if N < 8 then N else ((F (N/8)) * 10) + (N%8)] N]
@@ -10,7 +10,7 @@ def parse =
     | {D} -> let X = to_int D in [N -> N * 10 + X]
     | {"*",D} -> let X = to_int D in [N -> N * X]
     | {"/",D} -> let X = to_int D in [N -> N / X]
-    | {D0, "->", D1} -> [N -> to_text N |> String::replace D0 D1 |> to_int ] ]
+    | {D0, "->", D1} -> [N -> to_text N |> replace D0 D1 |> to_int ] ]
 
 def main =
     read_line stdin |> split_pattern " " |> map (R::matches (R::compile "[0-9]|\\*|\\/|->|oct|bksp")) |> map parse
