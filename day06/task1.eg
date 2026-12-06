@@ -1,0 +1,21 @@
+# Advent of Code (AoC) - day 6, task 1
+
+import "prelude.eg"
+
+using System, OS, List, D = Dict, R = Regex
+
+def add_edge =
+    let F = [G X Y -> if D::has G X then D::set G X (unique {Y|D::get G X}) else D::set G X {Y}] in
+    [G X Y -> F (F G X Y) Y X]
+
+def corners =
+    [G -> D::to_list G |> filter [(_,XX) -> length XX == 2] |> map fst ]
+
+def wave =
+    [G D N {} -> D
+    |G D N XX -> wave G (foldl [D X -> D::set D X N] D XX) (N+1) (flatmap (D::get G) XX |> filter (not . D::has D) |> unique)]
+
+def main =
+    read_lines stdin |> map (R::matches (R::compile "[0-9]+"))  |> map (map to_int)
+    |> foldl [D {X|XX} -> foldl [D Y -> add_edge D X Y] D XX] D::dict 
+    |> [G -> wave G D::dict 0 (corners G) |> D::inverse |> D::to_list |> sort |> last |> snd |> head]

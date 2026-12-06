@@ -1,0 +1,29 @@
+# Advent of Code (AoC) - day 6, task 2
+
+import "prelude.eg"
+
+using System, OS, List, D = Dict, R = Regex
+
+def cross = [(A,B) (C,D) -> A * D - B * C]
+
+def add_edge =
+    let F = [G X Y -> if D::has G X then D::set G X (unique {Y|D::get G X}) else D::set G X {Y}] in
+    [G X Y -> F (F G X Y) Y X]
+
+def corners =
+    [G -> D::to_list G |> filter [(_,XX) -> length XX == 2] |> map fst ]
+
+def wave =
+    [G D N {} -> D
+    |G D N XX -> wave G (foldl [D X -> D::set D X N] D XX) (N+1) (flatmap (D::get G) XX |> filter (not . D::has D) |> unique)]
+
+def main =
+    read_lines stdin |> map (R::matches (R::compile "[0-9]+"))  |> map (map to_int)
+    |> foldl [D {X|XX} -> foldl [D Y -> add_edge D X Y] D XX] D::dict 
+    |> [G ->
+        let M0 = wave G D::dict 0 {head (corners G)} in
+        let M1 = wave G D::dict 0 {(snd . head . tail) (corners G |> map [X -> (D::get M0 X, X)] |> sort)} in
+        let {C1,C2,C3} = {(47,30),(29,59),(56,35)} in
+        let {S1,S2,S3} = map [N -> (D::get M0 N - D::get M0 2026, D::get M1 N - D::get M1 2026)] {1,2,3} in
+        let {W1,W2,W3} = {cross S2 S3, cross S3 S1, cross S1 S2} in
+        [(A,B) N -> (A/N,B/N)] (add (add (mul W1 C1) (mul W2 C2)) (mul W3 C3)) (W1 + W2 + W3) ]
