@@ -23,7 +23,7 @@ def main =
     |> [G ->
         let M0 = wave G D::dict 0 {head (corners G)} in
         let M1 = wave G D::dict 0 {(snd . head . tail) (corners G |> map [X -> (D::get M0 X, X)] |> sort)} in
-        let {C1,C2,C3} = {(47,30),(29,59),(56,35)} in
         let {S1,S2,S3} = map [N -> (D::get M0 N - D::get M0 2026, D::get M1 N - D::get M1 2026)] {1,2,3} in
         let {W1,W2,W3} = {cross S2 S3, cross S3 S1, cross S1 S2} in
+        let {C1,C2,C3} = {(47,30),(29,59),(56,35)} in
         [(A,B) N -> (A/N,B/N)] (add (add (mul W1 C1) (mul W2 C2)) (mul W3 C3)) (W1 + W2 + W3) ]
