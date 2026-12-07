@@ -1,0 +1,20 @@
+# Advent of Code (AoC) - day 7, task 1
+
+import "prelude.eg"
+
+using System, OS, List, D = Dict, R = Regex
+
+data at, from, between
+
+def parse =
+    [{A,"at",X,Y} -> (A, at (to_int X, to_int Y))
+    |{A,"between",B,C} -> (A, between B C)
+    |{A,X,Y,"from",B} -> (A, from (to_int X, to_int Y) B)]
+
+def find =
+    [D A -> [(at P) -> P
+            |(between A B) -> [(X,Y) -> (X/2,Y/2)] (add (find D A) (find D B))
+            |(from P A) -> add P (find D A)] (D::get D A) ]
+def main =
+    read_lines stdin |> map (R::matches (R::compile "\\+?-?[0-9]+|at|from|between|[A-Z]+")) |> map parse
+    |> D::from_list |> flip find "SHOVEL"
