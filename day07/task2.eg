@@ -1,7 +1,5 @@
 # Advent of Code (AoC) - day 7, task 2
 
-# THIS PROGRAM CORE DUMPS!
-
 import "prelude.eg"
 
 using System, OS, List, D = Dict, R = Regex
@@ -16,32 +14,5 @@ def parse =
 def vars =
     [(var A) -> {var A}|(X,Y) -> {}| (_ A B) -> vars A ++ vars B|(_ A B C) -> vars A ++ vars B ++ vars C|_ ->{}]
 
-def sub =
-    [(var A) (var B) T -> if A == B then T else var A |(OP T0 T1) A T -> OP (sub T0 A T) (sub T1 A T)
-    |(OP T0 T1 T2) A T -> OP (sub T0 A T) (sub T1 A T) (sub T2 A T) |T _ _ -> T]
-    
-def to_sub =
-    [A (at _ P) -> P
-    |A (between B C D) -> if A == B then between C D else if A == C then between inv B D else between inv B C
-    |A (from B P C) -> if A == B then from P C else from inv P B]
-def f =
-    [T V E -> sub T V (to_sub V E)]
-def elim =
-    [T EE -> print "->>" T "\n"; 
-        [{} -> T|{V|VV} -> 
-#                print (length {V|VV}) " vars\n"; 
-                print (length EE) " eqs\n";
-                let ({E|_},EE) = filter_split (elem V . vars) EE in
-                print "sub\n";
-                print T " T\n";
-                print V " V\n";
-                print E " E\n";
-                #let T = sub T V (to_sub V E) in
-                let T = f T V E in
-                print T " end sub\n";
-                elim T EE]
-        (vars T)]
-
 def main =
     read_lines stdin |> map (R::matches (R::compile "\\+?-?[0-9]+|at|from|between|[A-Z]+")) |> map parse
-    |> elim (var "SHOVEL")
