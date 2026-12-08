@@ -7,13 +7,34 @@ using System, OS, List, D = Dict, R = Regex
 data at, from, between
 
 def parse =
-    [{A,"at",X,Y} -> (A, at (to_int X, to_int Y))
-    |{A,"between",B,C} -> (A, between B C)
-    |{A,X,Y,"from",B} -> (A, from (to_int X, to_int Y) B)]
+    [{A,"at",X,Y} -> at A (to_int X, to_int Y)
+    |{A,"between",B,C} -> between A B C
+    |{A,X,Y,"from",B} -> from A (to_int X, to_int Y) B]
 
-data eq, mul, times
+data eq, plus, times
 
 def to_lineq =
+    [(at A (X,Y)) -> {eq (to_float X) (A + "_x"), eq (to_float Y) (A + "_y")}
+    |(between A B C) -> {eq (times 2.0 (A + "_x")) (plus (B + "_x") (C + "_x")),
+                         eq (times 2.0 (A + "_y")) (plus (B + "_y") (C + "_y"))}
+    |(from A (X,Y) B) -> {eq (A + "_x") (plus (to_float X) (B + "_x")),
+                          eq (A + "_y") (plus (to_float Y) (B + "_y"))} ]
+
+def vars = [T:text -> {T} | (_ T0 T1) -> vars T0 ++ vars T1 | _ -> {}]
+
+def header =
+    [EE -> flatmap vars EE |> unique |> map [V -> format "(declare-const {} Real)\n" V]]
+
+def from_lineq =
+    [(eq E0 E1) -> "(= " + from_lineq E0 + " " + from_lineq E1 + ")"
+    |(plus E0 E1) -> "(+ " + from_lineq E0 + " " + from_lineq E1 + ")"
+    |(times E0 E1) -> "(* " + from_lineq E0 + " " + from_lineq E1 + ")"
+    |F:float -> format "{:.1f}" F |V:text -> V]
+
+def body = [EE -> map from_lineq EE |> map [T -> format "(assert {})\n" T]]
+
+def footer = [V -> {"(check-sat)\n",format "(eval {}_x)\n(eval {}_y)\n" V V}]
 
 def main =
     read_lines stdin |> map (R::matches (R::compile "\\+?-?[0-9]+|at|from|between|[A-Z]+")) |> map parse
+    |> flatmap to_lineq |> [EE -> header EE ++ body EE ++ footer "X"] |> reduce (+) |> [T -> print T]
