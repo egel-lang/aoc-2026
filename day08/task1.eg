@@ -1,0 +1,10 @@
+# Advent of Code (AoC) - day 8, task 1
+
+import "prelude.eg"
+
+using System, OS, List, S = String
+
+def main =
+    read_lines stdin |> map (S::split_pattern " ") |> map last |> [{S, N, L} -> (S,to_int N,to_int L)]
+    |> [(S,N,L) -> iter_while [(S,_)->S::length S < N+L] [(S,M)->print S M "\n";(S+S::reverse(S::extract M (M+1) S),M+1)] (S,0)
+                    |> [(S,_) -> S::extract (N-1) L S]]
