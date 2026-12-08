@@ -16,5 +16,5 @@ def back =
 def main =
     read_lines stdin |> map (S::split_pattern " ") |> map last |> [{S, N, L} -> (S,to_int N,to_int L)]
     |> [(S,N,L) -> let N = N + 100000000000000 in 
-        map (back (S::length S)) (from_to (N-1) (N + L - 2)) |> map [N -> S::char_at N S]]
+        map (back (S::length S)) (from_to (N-1) (N + L - 2)) |> map (flip S::char_at S)]
     |> S::from_chars
