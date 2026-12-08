@@ -1,43 +1,19 @@
-# Advent of Code (AoC) - day 7, task 2
+# Advent of Code (AoC) - day 7, task 1
 
 import "prelude.eg"
 
 using System, OS, List, D = Dict, R = Regex
 
-def parse =
-    [{A,"at",X,Y}      -> {(to_float X, to_float Y),var 1.0 A}
-    |{A,"between",B,C} -> between (var A) (var B) (var C)
-    |{A,X,Y,"from",B}  -> from (var A) (to_int X, to_int Y) (var B)]
+data at, from, between
 
-def vars =
-    [(var A) -> {var A}|(X,Y) -> {}| (_ A B) -> vars A ++ vars B|(_ A B C) -> vars A ++ vars B ++ vars C|_ ->{}]
+def parse =
+    [{A,"at",X,Y} -> (A, at (to_int X, to_int Y))
+    |{A,"between",B,C} -> (A, between B C)
+    |{A,X,Y,"from",B} -> (A, from (to_int X, to_int Y) B)]
+
+data eq, mul, times
+
+def to_lineq =
 
 def main =
     read_lines stdin |> map (R::matches (R::compile "\\+?-?[0-9]+|at|from|between|[A-Z]+")) |> map parse
-
-C = lambda s: eval(f'complex({s})')
-
-def parse(line):
-    match line.split():
-        case a,_,_,c:     return {0:C(c), a:1}              # at
-        case a,_,c,_,b:   return {0:C(c), a:1, b:-1}        # from
-        case a,_,_,b,_,c: return {0:0,    a:2, b:-1, c:-1}  # between
-
-eqs = [parse(line) for line in open('input.txt')]
-
-print(eqs)
-for e in eqs:
-    p = next(r for r in e if r and e[r])
-    c = e[p]
-    for x in e: e[x] /= c
-    for f in eqs:
-        if f != e and p in f:
-            c = f[p]
-            for x in e:
-                if x not in f: f[x] = 0
-                f[x] -= e[x] * c
-print(eqs)
-
-for x in 'SHOVEL', 'X':
-    print(next(e[0] for e in eqs if e.get(x)))
-
