@@ -1,0 +1,37 @@
+# Advent of Code (AoC) - day 9, task 1
+
+import "prelude.eg"
+
+using System, OS, List, String (from_chars, to_chars), D = Dict
+
+def print_board =                                                                                                                           
+    [ B -> let KK = Dict::keys B in                                                                                                         
+        foldl [(X0,Y0) (X1,Y1) -> (if not (X0 == X1) then print "\n" else none);                                                            
+               print (Dict::get B (X1, Y1)); (X1,Y1) ] (head KK) KK; none ]                                                                 
+
+def adj = [G P -> map (add P) {(-1,0),(0,-1),(0,1),(1,0)} |> filter (D::has G)]
+
+val connect =
+    let A = (-1,0) in let B = (1,0) in let C = (0,-1) in let D = (0,1) in
+    {('#',{}), ('|',{A, B}), ('-',{C,D}), ('F',{B,D}), ('7',{C,B}), ('L',{A,D}), ('J',{A,C})}
+    |> foldl [XX (C,YY) -> {(C, sort YY)|XX}] {} |> D::from_list
+
+val connect_inv = connect |> D::to_list |> map swap |> D::from_list
+
+def connects =
+    [G P Q -> let C = D::get G Q in (C == '.') || [_ -> elem P (map (add Q) (D::get connect C))] ]
+
+def step =
+    [G -> let PP = D::to_list G |> filter [(_,C) -> not (D::has connect C)] |> map fst in
+          let QQ0 = map [P -> (P, adj G P |> filter [Q -> connects G P Q])] PP |> filter [(_,PP) -> length PP == 2] in
+          let QQ1 = map [P -> (P, adj G P |> filter [P -> D::get G P /= '.'] |> filter [Q -> connects G P Q])] PP |> filter [(_,PP) -> length PP == 2] in
+          let CC = map [(P,PP) -> (P, map (flip sub P) PP |> sort |> D::get connect_inv)] (QQ0++QQ1) in 
+              foldl [G (P,C) -> D::set G P C] (D::copy G) CC ]
+
+def micro = ['|' -> 2 |'-' -> 3 |'F' -> 5 |'7' -> 7 |'L' -> 11 |'J' -> 13]
+
+def main =
+    read_lines stdin |> map to_chars |> D::from_lists |> iter_fix step 
+    |> [G -> print_board G; print "\n";G]
+    |> D::to_list |> filter ([C -> and (C /= '.') (C /= '#')] . snd)  |> map [((X,Y),C) -> (micro C) * (1 + X + 1000*Y)]
+    |> sum
