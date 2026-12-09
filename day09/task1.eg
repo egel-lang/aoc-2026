@@ -28,10 +28,9 @@ def step =
           let CC = map [(P,PP) -> (P, map (flip sub P) PP |> sort |> D::get connect_inv)] (QQ0++QQ1) in 
               foldl [G (P,C) -> D::set G P C] (D::copy G) CC ]
 
-def micro = ['|' -> 2 |'-' -> 3 |'F' -> 5 |'7' -> 7 |'L' -> 11 |'J' -> 13]
+def micro = ['|' -> 2 |'-' -> 3 |'F' -> 5 |'7' -> 7 |'L' -> 11 |'J' -> 13|_ -> 0]
 
 def main =
     read_lines stdin |> map to_chars |> D::from_lists |> iter_fix step 
     |> [G -> print_board G; print "\n";G]
-    |> D::to_list |> filter ([C -> and (C /= '.') (C /= '#')] . snd)  |> map [((X,Y),C) -> (micro C) * (1 + X + 1000*Y)]
-    |> sum
+    |> D::to_list |> map [((X,Y),C) -> (micro C) * (1 + X + 1000*Y)] |> sum
