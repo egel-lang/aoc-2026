@@ -1,0 +1,30 @@
+# Advent of Code (AoC) - day 10, task 2
+
+import "prelude.eg"
+
+using System, OS, List, String (from_chars, to_chars), D = Dict
+
+def robots = [G -> D::to_list G |> filter ((==) '@' . snd) |> map fst]
+
+def shelters = [G -> D::to_list G |> filter ((==) 'S' . snd) |> map fst]
+
+def adj = [G PP -> map [P -> map [Q0 -> let Q1 = add P Q0 in if D::get G Q1 == '#' then Q0 else Q1] PP] {(-1,0),(0,-1),(0,1),(1,0)}]
+
+def score = [PP QQ -> zip PP QQ |> map (uncurry [(X0,Y0) (X1,Y1) -> abs0 (X0-X1) + abs0 (Y0 - Y1)]) |> sum]
+
+def search =
+    [G TT VV {} -> print (D::get VV TT) "\n"; D::get VV TT
+    |G TT VV {(S,N,V)|QQ} ->
+        #print "search: " {(S,N,V)} "\n";
+        let VV = if D::has VV V then VV else D::set VV V max_int in 
+        #print (D::get VV V) "\n";
+        if N >= D::get VV V then search G TT VV QQ
+        else if N >= D::get VV TT then search G TT VV QQ
+        else let VV = D::set VV V N in
+             if S == 0 then search G TT VV QQ
+             else let AA = adj G V in let SS = map (score TT) AA in
+                  (search G TT VV (unique ((zip SS AA |> map [(S,V) -> (S,N+1,V)]) ++ QQ)))]
+
+def main =
+    read_lines stdin |> split_on "" |> map (map to_chars) |> map D::from_lists
+    |> map [G -> search G (shelters G) (D::set D::dict (shelters G) max_int) {(score (shelters G) (robots G), 0, robots G)}] #|> product
