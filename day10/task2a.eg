@@ -10,17 +10,14 @@ def shelters = [G -> D::to_list G |> filter ((==) 'S' . snd) |> map fst]
 
 def adj = [G PP -> map [P -> map [Q0 -> let Q1 = add P Q0 in if D::get G Q1 == '#' then Q0 else Q1] PP] {(-1,0),(0,-1),(0,1),(1,0)}]
 
-def score = [PP QQ -> zip PP QQ |> map (uncurry [(X0,Y0) (X1,Y1) -> abs0 (X0-X1) + abs0 (Y0 - Y1)]) |> maximum]
-
 def search =
     [G T VV {(N,V)|QQ} ->
-        #print (N,V) "\n";
         let VV = if D::has VV V then VV else D::set VV V max_int in 
         if N > D::get VV V then search G T VV QQ
         else if V == T then print (D::get VV T) "\n"; D::get VV T
         else let ADJ = filter [V -> if D::has VV V then N + 1 < D::get VV V else true] (adj G V) in
             let VV = foldl [VV V -> D::set VV V (N+1)] VV ADJ in
-            let QQ = merge (sort (map [V -> (N+1,V)] ADJ)) QQ in
+            let QQ = merge (unique (map [V -> (N+1,V)] ADJ)) QQ in
                 search G T VV QQ ]
 
 def main =
