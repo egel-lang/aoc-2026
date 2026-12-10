@@ -21,7 +21,7 @@ def search =
         else let VV = D::set VV V N in
              if S == 0 then search G TT VV QQ
              else let AA = adj G V in let SS = map (score TT) AA in
-                  (search G TT VV (sort ((zip SS AA |> map [(S,V) -> (S,N+1,V)]) ++ QQ)))]
+                  search G TT VV (merge (sort (zip SS AA |> map [(S,V) -> (S,N+1,V)])) QQ)]
 
 def main =
     read_lines stdin |> split_on "" |> map (map to_chars) |> map D::from_lists
