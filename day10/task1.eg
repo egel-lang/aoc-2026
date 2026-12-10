@@ -1,0 +1,21 @@
+# Advent of Code (AoC) - day 10, task 1
+
+import "prelude.eg"
+
+using System, OS, List, String (from_chars, to_chars), D = Dict
+
+def adj = [G P -> map (add P) {(-1,0),(0,-1),(0,1),(1,0)} |> filter (D::has G)]
+
+def robots = [G -> D::to_list G |> filter ((==) '@' . snd) |> map fst]
+
+def shelters = [G -> D::to_list G |> filter ((==) 'S' . snd) |> map fst]
+
+def search =
+    [G N VV PP P ->
+        if elem P PP then N
+        else if elem P VV then max_int
+        else minimum (map (search G (N+1) {P|VV} PP) (adj G P |> filter ((/=) '#' . D::get G)))]
+
+def main =
+    read_lines stdin |> split_on "" |> map (map to_chars) |> map D::from_lists
+    |> map [G -> map (search G 0 {} (shelters G)) (robots G) |> sum] |> product
