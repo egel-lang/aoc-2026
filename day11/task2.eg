@@ -2,7 +2,7 @@
 
 import "prelude.eg"
 
-using System, OS, List, D = Dict, R = Regex
+using System, OS, List, R = Regex
 
 def parse =
     let F = ["acc" -> "acc"|N -> to_int N] in
