@@ -1,0 +1,29 @@
+# Advent of Code (AoC) - day 11, task 2
+
+import "prelude.eg"
+
+using System, OS, List, D = Dict, R = Regex
+
+def parse =
+    let F = ["acc" -> "acc"|N -> to_int N] in
+    [{"acc","=",A0,OP0,A1,"if",B0,OP1,B1} -> "if" (OP1 (F B0) (F B1)) (OP0 (F A0) (F A1))
+    |{"acc","=",A0,OP,A1} -> OP (F A0) (F A1)]
+
+def eval =
+    [("+" "acc" B) R -> {add (-B) R}
+    |("+" A "acc") R -> {add (-A) R}
+    |("-" "acc" B) R -> {add B R}
+    |("-" A "acc") R -> {add A (mul -1 R) |> swap}
+    |("if" ("<" "acc" A) B) (X,Y) -> flatmap [(X0,Y0) -> {(X0,min0 Y0 (A-1)),(max0 X A,Y)}] (eval B (X,Y))
+    |("if" (">" "acc" A) B) (X,Y) -> flatmap [(X0,Y0) -> {(max0 X0 (A+1),Y0),(X,min0 Y A)}] (eval B (X,Y)) ]
+
+def merge0 =
+    [{} -> {}|{(X0,Y0)} -> if X0 > Y0 then {} else {(X0,Y0)}
+    |{(X0,Y0),(X1,Y1)|XX} -> if X0 > Y0 then merge0 {(X1,Y1)|XX} else
+        if X1 <= Y0 + 1 then merge0 {(X0,max0 Y0 Y1)|XX} else {(X0,Y0)|merge0 {(X1,Y1)|XX}}]
+
+def run = foldr [E RR -> flatmap (eval E) RR |> sort |> merge0]
+
+def main =
+    read_lines stdin |> map (R::matches (R::compile "(-|\\+)?[0-9]+|acc|=|\\+|-|<|>|if"))
+    |> map parse |> run {(2026,2026)} |> (sum . map [(X,Y) -> Y - X + 1])
