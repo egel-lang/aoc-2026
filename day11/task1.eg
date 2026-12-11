@@ -4,8 +4,6 @@ import "prelude.eg"
 
 using System, OS, List, String (from_chars, to_chars), D = Dict, R = Regex
 
-data cond
-
 def parse =
     let F = ["acc" -> "acc"|N -> to_int N] in
     [{"acc","=",A0,OP0,A1,"if",B0,OP1,B1} -> "if" (OP1 (F B0) (F B1)) (OP0 (F A0) (F A1))
