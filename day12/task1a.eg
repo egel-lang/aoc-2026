@@ -1,0 +1,19 @@
+# Advent of Code (AoC) - day 12, task 1
+
+import "prelude.eg"
+
+using System, OS, List, String (to_chars, char_at), D = Dict
+
+def print_board =                                                                                                                           
+    [ B -> let KK = Dict::keys B in                                                                                                         
+        foldl [(X0,Y0) (X1,Y1) -> (if not (X0 == X1) then print "\n" else none);                                                            
+               print (Dict::get B (X1, Y1)); (X1,Y1) ] (head KK) KK; none ]                                                                 
+
+def adj = [G P -> map (add P) {(-1,0),(0,-1),(0,1),(1,0)} |> filter (D::has G)]
+
+def parse = [{{L},R,M} -> (char_at 6 L, map to_chars R |> D::from_lists, map to_chars M |> D::from_lists)]
+
+def dim = [XX -> (max (map fst XX), max (map snd XX))] . D::keys
+
+def main =
+    read_lines stdin |> split_on "" |> chunks 4 |> map (take 3) |> map parse
