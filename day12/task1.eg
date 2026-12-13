@@ -18,16 +18,14 @@ def search =
         else let D = D::set D (P,N) C in
             if D::has R P then
                 let TT = TT ++ map [(E0,C0) -> (P+E0, -E0, C+C0)] (fetch N (fetch (D::get R P) SS)) in
-                search R SS DD D TT
-            else search R SS DD D TT]
+                search R SS DD D TT else search R SS DD D TT]
 
 def step =
     [RR SS DD -> map [R -> (R,map [D ->(D, search (D::from_list (fetch R RR)) SS DD (D::dict) {(fetch D DD, D, 0)})]
                                    dirs)] (map fst RR)]
 
 def main =
-    read_lines stdin |> split_on "" |> chunks 4 |> map (take 3) |> map parse 
-    |> [RR -> 
+    read_lines stdin |> split_on "" |> chunks 4 |> map (take 3) |> map parse |> [RR -> 
         let N = ((+) 1 . maximum . map fst . D::keys) (proj 1 (head RR)) in
         let DD = map [D -> (D, (N / 2) * (D + 1 + 1000))] dirs in
         let RR = map [(R,X,Y) -> (R, norm X, norm Y)] RR in
