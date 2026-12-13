@@ -28,9 +28,8 @@ def main =
     read_lines stdin |> split_on "" |> chunks 4 |> map (take 3) |> map parse |> [RR -> 
         let N = ((+) 1 . maximum . map fst . D::keys) (proj 1 (head RR)) in
         let DD = map [D -> (D, (N / 2) * (D + 1 + 1000))] dirs in
-        let RR = map [(R,X,Y) -> (R, norm X, norm Y)] RR in
-        let MM = map [(R,_,G) -> (R, D::to_list G |> filter ((/=) '#' . snd) |> sort)] RR in
-        let RR = map [(R,G,_) -> (R, D::to_list G |> sort)] RR in
+        let MM = map [(R,_,G) -> (R, D::to_list (norm G) |> filter ((/=) '#' . snd) |> sort)] RR in
+        let RR = map [(R,G,_) -> (R, D::to_list (norm G) |> sort)] RR in
         let SS = {('.', map [D0 -> (D0, map [D1 -> (D1,1)] (dirs |> filter ((/=) D0)))] dirs)} in
         (foldl [SS RR -> step RR SS DD] SS ({MM} ++ repeat 9 RR))
         |> [SS -> fetch ('T') SS |> fetch -1 |> fetch 1 |> flip (-) 1] ]
